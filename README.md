@@ -1,12 +1,12 @@
 # Backprop, by Hand
 
-![Backprop, by Hand — Trace every derivative back to its source.](docs/banner.svg)
+![Values flow forward through a scalar example and gradients flow backward](docs/cover.png)
 
 A character-level MLP used as a microscope for the chain rule. The backward pass is derived tensor by tensor and compared with PyTorch autograd.
 
-**[Explore the visual demo](docs/index.html)** · **[Read the notebook](Automatore.ipynb)** · **[See the project collection](https://github.com/Sharanpreetham/SharanPreetham)**
+**[Get the browser explorer](docs/index.html)** · **[Read the notebook](Automatore.ipynb)** · **[See the project collection](https://github.com/Sharanpreetham/SharanPreetham)**
 
-The browser explorer runs locally: download this repository, then open `docs/index.html`. GitHub displays HTML source rather than executing it. The explorer is an educational companion; its toy examples are labelled separately from notebook results.
+To run the browser explorer, download this repository and open `docs/index.html`. It uses small examples you can change and replay.
 
 ## What is implemented
 
@@ -30,11 +30,12 @@ The notebook records exact and approximate gradient comparisons for its sampled 
 
 The project is a gradient derivation notebook, not a completed training-and-serving system. The browser explorer uses a small scalar chain so each derivative can be inspected directly.
 
+<details>
+<summary>Move the scalar into tanh saturation</summary>
 
+Adjust the inputs until tanh is close to either extreme. Inspect how the local derivative shrinks and affects the gradients further back.
 
-## A useful question to explore
-
-**Where do gradients need to be summed after broadcasting or repeated indexing?** The source and visual explorer show the mechanics behind the answer.
+</details>
 
 ## Learning context
 
