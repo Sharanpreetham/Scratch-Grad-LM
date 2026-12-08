@@ -1,1 +1,41 @@
-OverviewThis repository features a Multi-Layer Perceptron (MLP) built in PyTorch to generate human-like names character by character. However, the primary focus of this project is understanding the mathematics of backpropagation.Instead of relying on loss.backward(), this project meticulously routes the gradients backward through the entire computational graph by hand. Every intermediate tensor's exact gradient is calculated using the chain rule and verified against PyTorch's internal autograd engine to ensure absolute mathematical precision.Key FeaturesManual Autograd Engine: The backward pass is written entirely from scratch, calculating derivatives for cross-entropy loss, softmax, linear layers, and batch normalization block.Gradient Verification: Includes a custom cmp utility function that evaluates the exact and approximate equivalence between the manually derived gradients and PyTorch's .grad attributes.From-Scratch Batch Normalization: Implements the forward and backward pass of Batch Normalization manually, calculating the mean, variance, and Bessel's correction without relying on nn.BatchNorm1d.Character-Level Tokenization: Maps a 27-character vocabulary (26 letters + padding) into a 10-dimensional continuous embedding space.ArchitectureThe model predicts the next character based on a strict 3-character context window.Embedding Matrix ($C$): $27 \times 10$ dimensions.Hidden Layer: Flattens the $3 \times 10$ context into a 30-dimensional vector, passed through a Linear layer with 64 neurons.Batch Normalization: Centers and scales the pre-activation hidden states.Non-Linearity: Applies a $tanh$ activation function.Output Layer: Projects the 64-dimensional hidden state to 27 logits.Total parameters: 4,137The Mathematics of the Backward PassThis project breaks down complex composite functions to route gradients step-by-step. For example, the backpropagation through the Batch Normalization layer requires carefully applying the multivariate chain rule to the variance ($\sigma^2$), the mean ($\mu$), and the normalized output to find the final derivative with respect to the input weights.$$\frac{\partial L}{\partial x_i} = \frac{\partial L}{\partial \hat{x}_i} \cdot \frac{1}{\sqrt{\sigma^2 + \epsilon}} + \frac{\partial L}{\partial \sigma^2} \cdot \frac{2(x_i - \mu)}{N} + \frac{\partial L}{\partial \mu} \cdot \frac{1}{N}$$(Note: The full implementation details for dlogprobs, dcounts, dbnvar, etc., are heavily documented within the training loop).DatasetTrained on a dataset of first names (names.txt), partitioned into:Training: 80%Validation: 10%Test: 10%
+# Backprop, by Hand
+
+![Backprop, by Hand — Trace every derivative back to its source.](docs/banner.svg)
+
+A character-level MLP used as a microscope for the chain rule. The backward pass is derived tensor by tensor and compared with PyTorch autograd.
+
+**[Explore the visual demo](docs/index.html)** · **[Read the notebook](Automatore.ipynb)** · **[See the project collection](https://github.com/Sharanpreetham/SharanPreetham)**
+
+The browser explorer runs locally: download this repository, then open `docs/index.html`. GitHub displays HTML source rather than executing it. The explorer is an educational companion; its toy examples are labelled separately from notebook results.
+
+## What is implemented
+
+The forward graph contains embeddings, a linear layer, manually computed batch normalization, tanh and cross-entropy. The backward pass covers broadcasting, reductions, repeated embedding indices and the variance calculation.
+
+## Run it
+
+Use Python 3.12 in a virtual environment. From this repository's root:
+
+```shell
+python -m pip install -r requirements.txt
+python prepare_data.py
+python -m jupyterlab Automatore.ipynb
+```
+
+The dataset is downloaded only by the explicit setup command. It is not bundled in this repository.
+
+## Evidence and limits
+
+The notebook records exact and approximate gradient comparisons for its sampled batch. This establishes a local numerical check, not a general proof or a language-generation benchmark.
+
+The project is a gradient derivation notebook, not a completed training-and-serving system. The browser explorer uses a small scalar chain so each derivative can be inspected directly.
+
+
+
+## A useful question to explore
+
+**Where do gradients need to be summed after broadcasting or repeated indexing?** The source and visual explorer show the mechanics behind the answer.
+
+## Learning context
+
+This is a learning implementation in the progression covered by Andrej Karpathy's [makemore](https://github.com/karpathy/makemore) and [Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html). The repository demonstrates implementation practice and investigation; it is not presented as a novel architecture. External datasets and dependencies retain their own terms.
